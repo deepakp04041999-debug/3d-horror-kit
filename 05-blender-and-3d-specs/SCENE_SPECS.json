@@ -1,0 +1,46 @@
+{
+  "seriesTitle": "Ghost-Series: The Unlit Floor",
+  "version": "1.0.0",
+  "corridorDimensionsMeters": {
+    "width": 4.5,
+    "height": 3.35,
+    "length": 46.0
+  },
+  "palette": {
+    "obsidianVoid": "#06080A",
+    "institutionalSlate": "#182325",
+    "peelingSeaGreen": "#2C4640",
+    "bonePlaster": "#E6E1D6",
+    "sodiumAmber": "#D48C46",
+    "oxidizedRust": "#8F3128"
+  },
+  "fog": {
+    "colorHex": "#0A1112",
+    "exponentialDensity": 0.056
+  },
+  "lights": [
+    { "id": "entry_sodium", "z": -2.0, "colorKelvin": 2400, "rgb": [0.98, 0.72, 0.44], "intensity": 2.2 },
+    { "id": "hall_fluoro_01", "z": -10.5, "colorKelvin": 5600, "rgb": [0.64, 0.88, 0.86], "intensity": 2.4 },
+    { "id": "hall_fluoro_02", "z": -19.0, "colorKelvin": 5600, "rgb": [0.60, 0.86, 0.84], "intensity": 2.1 },
+    { "id": "door_404_amber", "z": -27.5, "colorKelvin": 2200, "rgb": [0.96, 0.64, 0.34], "intensity": 2.6 },
+    { "id": "far_fog_fluoro", "z": -36.5, "colorKelvin": 6000, "rgb": [0.58, 0.82, 0.84], "intensity": 1.9 }
+  ],
+  "cameras": [
+    { "id": "establishing", "focalLengthMm": 24, "position": [0.0, 1.56, 0.8], "lookAt": [0.0, 1.48, -20.0] },
+    { "id": "door_404_approach", "focalLengthMm": 35, "position": [-0.55, 1.52, -20.0], "lookAt": [2.0, 1.4, -26.5] },
+    { "id": "watcher_reveal", "focalLengthMm": 50, "position": [0.0, 1.48, -14.0], "lookAt": [0.0, 1.72, -26.5] }
+  ],
+  "doors": [
+    { "label": "401", "side": "left", "z": -5.2, "ajarAngleDeg": 0 },
+    { "label": "402", "side": "right", "z": -11.8, "ajarAngleDeg": 0 },
+    { "label": "403", "side": "left", "z": -17.4, "ajarAngleDeg": 0 },
+    { "label": "404", "side": "right", "z": -26.5, "ajarAngleDeg": -19.5 },
+    { "label": "405", "side": "left", "z": -30.0, "ajarAngleDeg": 0 },
+    { "label": "406", "side": "right", "z": -36.0, "ajarAngleDeg": 0 }
+  ],
+  "tapes": [
+    { "id": 1, "timestamp": "03:17 AM", "position": [-1.68, 0.72, -7.5] },
+    { "id": 2, "timestamp": "03:24 AM", "position": [1.62, 0.72, -19.2] },
+    { "id": 3, "timestamp": "03:31 AM", "position": [-1.62, 0.72, -31.8] }
+  ]
+}

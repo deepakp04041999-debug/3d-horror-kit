@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost-Series — The Unlit Floor (Interactive 3D Horror)</title>
+  <meta name="description" content="Explore Floor 4 in an offline-ready WebGL2 3D horror corridor experience with procedural audio, flickering tungsten light, and interactive cassette evidence." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2306080a'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23d48c46' fill-opacity='0.9'/%3E%3Crect x='14' y='19' width='4' height='8' fill='%2306080a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive 3D horror corridor"></canvas>
+
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="fear-pulse" id="fear-pulse" aria-hidden="true"></div>
+  <div class="static-flash" id="static-flash" aria-hidden="true"></div>
+  <div class="crosshair" id="crosshair" aria-hidden="true"></div>
+
+  <!-- Title / Landing Screen -->
+  <section class="title-overlay" id="title-overlay">
+    <p class="title-meta">Ghost-Series &nbsp;/&nbsp; 3D Horror Kit &nbsp;/&nbsp; Episode 01 Slice</p>
+    <h1 class="title-heading">The Unlit<br />Floor</h1>
+    <p class="title-subtitle">
+      Floor 4 does not appear on the elevator panel. Only between 03:17 and 03:33 AM does the corridor unlock. Find the three micro-cassettes before the last bulb dies.
+    </p>
+    <div class="title-actions">
+      <button class="btn btn-primary" id="btn-enter" type="button">Enter Corridor</button>
+      <button class="btn" id="btn-orbit-start" type="button">Cinema Orbit</button>
+      <button class="btn" id="btn-open-gallery" type="button">Concept Art &amp; Prompts</button>
+    </div>
+    <div class="title-foot">
+      <span>HEADPHONES RECOMMENDED</span>
+      <span>100% OFFLINE WEBGL2 + WEB AUDIO</span>
+      <span>KIT ASSETS: 6 RENDERS · SCRIPTS · BLENDER · KLING PROMPTS</span>
+    </div>
+  </section>
+
+  <!-- Live Diegetic HUD -->
+  <header class="hud" id="hud">
+    <div class="hud-top">
+      <div class="hud-block">
+        <span class="hud-clock" id="hud-clock">03:17:00 AM</span>
+        <span class="hud-sub" id="hud-objective">TAPES RECOVERED: 0 / 3</span>
+        <div class="battery-wrap">
+          <span class="hud-sub" id="hud-light-label">LIGHT</span>
+          <div class="battery-bar"><div class="battery-fill" id="battery-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button class="hud-btn" id="btn-mode" type="button">Mode: Walk</button>
+        <button class="hud-btn" id="btn-mute" type="button">Audio: On</button>
+        <button class="hud-btn" id="btn-gallery-hud" type="button">Kit Art</button>
+        <button class="hud-btn" id="btn-menu" type="button">Menu</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="key-legend">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Drag / Click</kbd> Look</span>
+        <span><kbd>Shift</kbd> Run</span>
+        <span><kbd>F</kbd> Flashlight</span>
+        <span><kbd>E</kbd> Inspect</span>
+      </div>
+      <div class="hud-block" style="text-align: right;">
+        <span class="hud-sub" id="hud-zone">WING B — CORRIDOR 4</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="interact-prompt" id="interact-prompt">[E] Inspect</div>
+
+  <div class="status-toast" id="status-toast" role="status" aria-live="polite">
+    <p class="status-toast-label" id="toast-label">Tape 01</p>
+    <p class="status-toast-text" id="toast-text"></p>
+  </div>
+
+  <!-- Gallery & Prompt Kit Drawer -->
+  <div class="modal-backdrop" id="gallery-modal" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="title-meta" style="margin-bottom: 4px;">Ghost-Series Production Kit</p>
+          <h2 class="modal-title" id="gallery-title">Concept Art &amp; Prompt Preview</h2>
+        </div>
+        <button class="hud-btn" id="btn-close-gallery" type="button">Close</button>
+      </div>
+      <div class="gallery-grid">
+        <figure class="gallery-item">
+          <img src="../02-concept-art/01_series_poster.jpg" alt="Series poster key art" />
+          <figcaption>
+            <strong>01 · Series Poster</strong>
+            <span>2:3 key art for Episode 01 launch cards and Shorts/Reels covers.</span>
+          </figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="../02-concept-art/02_corridor_keyframe.jpg" alt="Abandoned hospital corridor keyframe" />
+          <figcaption>
+            <strong>02 · Corridor Keyframe</strong>
+            <span>16:9 establishing shot — ready to use as a Kling AI first frame.</span>
+          </figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="../02-concept-art/03_entity_concept.jpg" alt="The Pale Watcher concept portrait" style="object-position: center 10%;" />
+          <figcaption>
+            <strong>03 · The Pale Watcher</strong>
+            <span>3:4 character look-dev sheet for visual continuity across episodes.</span>
+          </figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="../02-concept-art/04_room_404_interior.jpg" alt="Room 404 interior render" />
+          <figcaption>
+            <strong>04 · Room 404 Interior</strong>
+            <span>16:9 hero interior for Episode 02 confrontation and mirror scare.</span>
+          </figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="../02-concept-art/05_hero_prop_kit.jpg" alt="Brass flashlight, cassette recorder, and skeleton key" />
+          <figcaption>
+            <strong>05 · Hero Props</strong>
+            <span>1:1 macro render of the flashlight, micro-cassette recorder, and key.</span>
+          </figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="../02-concept-art/06_title_card_bg.jpg" alt="Minimalist stairwell title card backdrop" />
+          <figcaption>
+            <strong>06 · Title Card Backdrop</strong>
+            <span>Clean negative space for episode titles, end cards, and thumbnails.</span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="prompt-sample">
+        <h3>Sample Kling AI Image-to-Video Prompt (from 04-ai-prompts/KLING_VIDEO_PROMPTS.md)</h3>
+        <pre>First frame: 02_corridor_keyframe.jpg | Duration: 5s | Camera: slow forward dolly push-in along center aisle
+Prompt: Slow eerie forward dolly down the wet abandoned hospital corridor at 3 AM. Overhead fluorescent tubes flicker unevenly, casting jittering pale cyan and warm sodium-amber reflections across puddles on cracked linoleum. Thin cold mist drifts rightward from the ajar wooden door. Subtle dust motes float through light beams. Photorealistic 3D horror cinematography, 24mm anamorphic lens, natural film grain, no sudden jump cuts, no text.</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending Modal -->
+  <div class="modal-backdrop" id="ending-modal" role="dialog" aria-modal="true" aria-labelledby="ending-title">
+    <div class="modal-card compact">
+      <p class="title-meta" style="margin-bottom: 10px;">03:33 AM &nbsp;/&nbsp; Door 404 Unlatched</p>
+      <h2 class="modal-title" id="ending-title">To Be Continued</h2>
+      <p class="title-subtitle" style="margin: 14px auto 26px;">
+        The door opens into a stairwell that climbs upward—even though Wing B only had four floors. Continue the story in <code>03-series-production/EP02_ROOM_404_OUTLINE.md</code>.
+      </p>
+      <div class="title-actions" style="justify-content: center; margin-top: 0;">
+        <button class="btn btn-primary" id="btn-replay" type="button">Walk Again</button>
+        <button class="btn" id="btn-ending-gallery" type="button">View Concept Art</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-screen" id="error-screen">
+    <div>
+      <h1 class="title-heading" style="font-size: 2.2rem;">WebGL2 Unavailable</h1>
+      <p class="title-subtitle" style="margin: 14px auto;">
+        This browser context could not initialize WebGL2. You can still browse all 6 renders in <code>02-concept-art/</code> and the scripts/prompts in the kit.
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
